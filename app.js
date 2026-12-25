@@ -129,7 +129,7 @@ const GENRE_DEFAULT = new Set(GENRE_GROUPS.flatMap(g => g.items));
 // Eski "Slow" / "Fast" etiketleri silinmez, tür olarak görünür
 const LEGACY_GENRE = { Slow: "Yavaş / Ballad", Fast: "Hareketli" };
 let customGenres = [];
-try { customGenres = JSON.parse(localStorage.customGenres || "[]").filter(x => typeof x === "string" && x.trim()); } catch {}
+try { customGenres = JSON.parse(localStorage.by_customGenres || "[]").filter(x => typeof x === "string" && x.trim()); } catch {}
 
 const DEFAULT_RHYTHMS = [
   "4/4", "4/4 (A - A - Y - Y - A - Y)", "2/4",
@@ -433,7 +433,7 @@ initResizers();
 
 // --- AKILLI BARELİ / PARANTEZLİ & BEMOL->DİYEZ .PNG AKOR EŞLEŞTİRME & BULUT SENKRONU ---
 let pngChordLib = {};
-try { pngChordLib = JSON.parse(localStorage.pngChordLib || "{}") || {}; } catch {}
+try { pngChordLib = JSON.parse(localStorage.by_pngChordLib || "{}") || {}; } catch {}
 let chordVariantIdx = {};
 
 const stripChordParens = name => String(name || "").replace(/\s*\([^)]*\)/g, "").trim();
@@ -511,7 +511,7 @@ function fileToOptimizedDataUrl(file) {
 
 async function savePngChordsBatch(entries) {
   Object.assign(pngChordLib, entries);
-  try { localStorage.pngChordLib = JSON.stringify(pngChordLib); } catch {}
+  try { localStorage.by_pngChordLib = JSON.stringify(pngChordLib); } catch {}
   if (auth.currentUser) {
     const keys = Object.keys(entries);
     for (let i = 0; i < keys.length; i += 100) {
@@ -533,7 +533,7 @@ async function fetchCloudPngChords() {
       const k = data?.name || decodeURIComponent(d.id);
       if (k && data?.dataUrl) pngChordLib[k] = data.dataUrl;
     });
-    try { localStorage.pngChordLib = JSON.stringify(pngChordLib); } catch {}
+    try { localStorage.by_pngChordLib = JSON.stringify(pngChordLib); } catch {}
     renderChordDiagrams();
   } catch (e) {
     console.warn("Bulut PNG akorları çekilemedi:", e);
@@ -641,7 +641,7 @@ function openChordLibraryModal() {
     } else if (delName) {
       if (!confirm(`"${delName}" PNG görseli tüm cihazlardan silinsin mi?`)) return;
       delete pngChordLib[delName];
-      try { localStorage.pngChordLib = JSON.stringify(pngChordLib); } catch {}
+      try { localStorage.by_pngChordLib = JSON.stringify(pngChordLib); } catch {}
       if (auth.currentUser) await deleteDoc(doc(db, "chord_pngs", encodeURIComponent(delName))).catch(() => {});
       openChordLibraryModal();
       renderChordDiagrams();
@@ -653,11 +653,11 @@ $("bChordLib").onclick = openChordLibraryModal;
 
 // --- HATA BİLDİRİM SİSTEMİ (KALICI LOCALSTORAGE + BULUT SENKRON) ---
 let bugList = {};
-try { bugList = JSON.parse(localStorage.bugList || "{}") || {}; } catch {}
+try { bugList = JSON.parse(localStorage.by_bugList || "{}") || {}; } catch {}
 let unsubBugs = null;
 
 function persistBugsLocal() {
-  try { localStorage.bugList = JSON.stringify(bugList); } catch {}
+  try { localStorage.by_bugList = JSON.stringify(bugList); } catch {}
 }
 
 function updateBugButtonBadge() {
@@ -770,11 +770,11 @@ const gFilter = new Set();
 let unsubSongs = null;
 let unsubSettings = null;
 let unsubChords = null;
-let customRhythms = JSON.parse(localStorage.rhythms || "null") || [...DEFAULT_RHYTHMS];
-let notebookRecords = JSON.parse(localStorage.nbRecords || "null") || {
+let customRhythms = JSON.parse(localStorage.by_rhythms || "null") || [...DEFAULT_RHYTHMS];
+let notebookRecords = JSON.parse(localStorage.by_nbRecords || "null") || {
   "Genel Notlar": { left: "", right: "", split: false }
 };
-let activeNbName = localStorage.nbActive || Object.keys(notebookRecords)[0] || "Genel Notlar";
+let activeNbName = localStorage.by_nbActive || Object.keys(notebookRecords)[0] || "Genel Notlar";
 let listFont = JSON.parse(localStorage.listFont || "null") || { size: 14, bold: false, italic: false, color: "" };
 
 const ed = $("ed");
@@ -790,7 +790,7 @@ const contrastFg = hex => {
 const DEFAULT_ED_SIZE = innerWidth < 720 ? 14 : 16;
 const DEFAULT_TAB_SIZE = 14;
 let songFonts = {};
-try { songFonts = JSON.parse(localStorage.songFonts || "{}") || {}; } catch {}
+try { songFonts = JSON.parse(localStorage.by_songFonts || "{}") || {}; } catch {}
 
 let edSize = DEFAULT_ED_SIZE;
 let tabSize = DEFAULT_TAB_SIZE;
@@ -799,7 +799,7 @@ let nbSize = +localStorage.nbSize || 14;
 function saveCurrentSongFont() {
   if (!cur) return;
   songFonts[cur] = { ed: edSize, tab: tabSize };
-  try { localStorage.songFonts = JSON.stringify(songFonts); } catch {}
+  try { localStorage.by_songFonts = JSON.stringify(songFonts); } catch {}
 }
 
 function setEdSize(px, save = true) {
@@ -1011,7 +1011,7 @@ onAuthStateChanged(auth, async u => {
         if (c.type === "removed") delete pngChordLib[k];
         else if (k && d?.dataUrl) pngChordLib[k] = d.dataUrl;
       });
-      try { localStorage.pngChordLib = JSON.stringify(pngChordLib); } catch {}
+      try { localStorage.by_pngChordLib = JSON.stringify(pngChordLib); } catch {}
       renderChordDiagrams();
     });
 
@@ -1045,30 +1045,30 @@ onAuthStateChanged(auth, async u => {
       if (Array.isArray(d.spAliasList)) {
         try {
           spAliases = Object.fromEntries(d.spAliasList.filter(p => Array.isArray(p) && p[0] && p[1]));
-          localStorage.spAliases = JSON.stringify(spAliases);
+          localStorage.by_spAliases = JSON.stringify(spAliases);
         } catch {}
       }
       if (Array.isArray(d.customGenres)) {
         customGenres = d.customGenres.filter(x => typeof x === "string" && x.trim());
-        try { localStorage.customGenres = JSON.stringify(customGenres); } catch {}
+        try { localStorage.by_customGenres = JSON.stringify(customGenres); } catch {}
         renderGenreChips();
       }
       if (Array.isArray(d.rhythms) && d.rhythms.length) {
         customRhythms = d.rhythms;
-        localStorage.rhythms = JSON.stringify(customRhythms);
+        localStorage.by_rhythms = JSON.stringify(customRhythms);
         if (cur) rhyOpts(songs[cur]);
       }
       if (d.notebookRecords && typeof d.notebookRecords === "object") {
         notebookRecords = d.notebookRecords;
-        localStorage.nbRecords = JSON.stringify(notebookRecords);
+        localStorage.by_nbRecords = JSON.stringify(notebookRecords);
       }
     });
   }
 });
 
 function saveMetaToCloud() {
-  localStorage.rhythms = JSON.stringify(customRhythms);
-  localStorage.nbRecords = JSON.stringify(notebookRecords);
+  localStorage.by_rhythms = JSON.stringify(customRhythms);
+  localStorage.by_nbRecords = JSON.stringify(notebookRecords);
   if (auth.currentUser) {
     setDoc(doc(db, "meta", "studio"), { rhythms: customRhythms, notebookRecords }, { merge: true }).catch(() => {});
   }
@@ -1380,7 +1380,7 @@ function genresOf(s) {
 }
 
 function saveCustomGenres() {
-  try { localStorage.customGenres = JSON.stringify(customGenres); } catch {}
+  try { localStorage.by_customGenres = JSON.stringify(customGenres); } catch {}
   setDoc(doc(db, "meta", "studio"), { customGenres }, { merge: true }).catch(() => {});
 }
 
@@ -2906,7 +2906,7 @@ $("bNb").onclick = () => {
       right: r ? r.innerHTML : "",
       split: $("nbSplit")?.classList.contains("on") || false
     };
-    localStorage.nbActive = activeNbName;
+    localStorage.by_nbActive = activeNbName;
     saveMetaToCloud();
   };
 
@@ -3472,11 +3472,11 @@ let spSummaryHtml = "";
 
 // Kısaltma sözlüğü: "dktt" -> "Dolu Kadehi Ters Tut" (herkesle ortak, meta/studio içinde saklanır)
 let spAliases = (() => {
-  try { const o = JSON.parse(localStorage.spAliases || "null"); if (o && typeof o === "object") return o; } catch {}
+  try { const o = JSON.parse(localStorage.by_spAliases || "null"); if (o && typeof o === "object") return o; } catch {}
   return { dktt: "Dolu Kadehi Ters Tut" };
 })();
 function saveSpAliases() {
-  localStorage.spAliases = JSON.stringify(spAliases);
+  localStorage.by_spAliases = JSON.stringify(spAliases);
   setDoc(doc(db, "meta", "studio"), { spAliasList: Object.entries(spAliases) }, { merge: true }).catch(() => {});
 }
 function spExpand(q) {
@@ -4175,7 +4175,7 @@ $("bSpotify").onclick = openSpotifyModal;
   }
 })();
 // --- GAM STÜDYOSU (ayrı site) ---
-const GAM_URL = "https://umutgyo.github.io/guitar-scale-maker-for-4w1w/";
+const GAM_URL = "https://umutgyo.github.io/guitar-scale-maker-by-umut/";
 $("bGam").onclick = () => window.open(GAM_URL, "_blank", "noopener");
 
 // --- AKORT (MİKROFONLA TUNER) ---
